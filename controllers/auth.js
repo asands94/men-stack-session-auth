@@ -18,6 +18,10 @@ router.post('/sign-up', async (req, res) => {
     const hashedPassword = bcrypt.hashSync(req.body.password, 10)
     req.body.password = hashedPassword
     const user = await User.create(req.body)
+    req.session.user = {
+        username: user.username,
+        _id: user._id,
+    }
     req.session.save(() => {
         res.redirect('/')
     })
