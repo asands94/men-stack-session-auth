@@ -18,7 +18,9 @@ router.post('/sign-up', async (req, res) => {
     const hashedPassword = bcrypt.hashSync(req.body.password, 10)
     req.body.password = hashedPassword
     const user = await User.create(req.body)
-    res.send(`Thanks for signing up ${user.username}`)
+    req.session.save(() => {
+        res.redirect('/')
+    })
 })
 
 router.get('/sign-in', (req, res) => {
@@ -42,12 +44,15 @@ router.post('/sign-in', async (req, res) => {
         _id: userInDatabase._id,
     }
 
-    res.redirect('/')
+    req.session.save(() => {
+        res.redirect('/')
+    })
 })
 
 router.get('/sign-out', (req, res) => {
-    req.session.destroy()
-    res.redirect('/')
+    req.session.destroy(() => {
+        res.redirect('/')
+    })
 })
 
 module.exports = router
